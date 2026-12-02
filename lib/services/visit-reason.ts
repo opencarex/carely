@@ -17,6 +17,27 @@ function requireAdmin(actor: Actor) {
   if (actor.role !== "admin") throw new ServiceError("Forbidden.", 403, "FORBIDDEN");
 }
 
+function handleVisitReasonWriteError(error: unknown): never {
+  // Drizzle wraps the postgres-js error in a query error's cause.
+  const cause =
+    error && typeof error === "object" && "cause" in error ? error.cause ?? error : error;
+  if (
+    cause &&
+    typeof cause === "object" &&
+    "code" in cause &&
+    cause.code === "23505" &&
+    "constraint_name" in cause &&
+    cause.constraint_name === "visit_reason_name_unique"
+  ) {
+    throw new ServiceError(
+      "A visit reason with this name already exists.",
+      409,
+      "VISIT_REASON_NAME_TAKEN"
+    );
+  }
+  throw error;
+}
+
 async function ensureSpecialty(specialtyId: string, tx: DbTransaction) {
   const [selected] = await tx
     .select({ name: specialty.name })
@@ -93,7 +114,11 @@ export async function createVisitReason(input: VisitReasonInput, actor: Actor) {
   return db.transaction(async (tx) => {
     await assertActiveActor(actor, tx);
     const selectedSpecialty = await ensureSpecialty(input.specialtyId, tx);
-    const [created] = await tx.insert(visitReason).values(input).returning();
+    const [created] = await tx
+      .insert(visitReason)
+      .values(input)
+      .returning()
+      .catch(handleVisitReasonWriteError);
     await recordAudit(tx, { actorId: actor.userId, action: adminConfigActions.visitReasonCreated, targetType: "visit_reason", targetId: created.id });
     return { ...created, specialtyName: selectedSpecialty.name };
   });
@@ -110,7 +135,12 @@ export async function updateVisitReason(id: string, input: VisitReasonInput, act
       .where(eq(visitReason.id, id))
       .for("update");
     if (!current) throw new ServiceError("Visit reason not found.", 404, "NOT_FOUND");
-    const [updated] = await tx.update(visitReason).set(input).where(eq(visitReason.id, id)).returning();
+    const [updated] = await tx
+      .update(visitReason)
+      .set(input)
+      .where(eq(visitReason.id, id))
+      .returning()
+      .catch(handleVisitReasonWriteError);
     const changedFields: Array<"name" | "specialtyId"> = [
       ...(current.name === input.name ? [] : (["name"] as const)),
       ...(current.specialtyId === input.specialtyId ? [] : (["specialtyId"] as const)),
