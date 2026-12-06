@@ -46,7 +46,7 @@ export const roleNavigation = {
     },
   ],
   pharmacy: [
-    { label: "Inventory", href: "/pharmacy", icon: PackageSearch },
+    { label: "Inventory", href: "/pharmacy/inventory", icon: PackageSearch },
     { label: "Prescriptions", href: "/pharmacy/prescriptions", icon: Pill },
   ],
   admin: [
@@ -74,7 +74,7 @@ export function getDefaultRouteForRole(role?: string | null): string {
       return "/reception/register";
     case "pharmacy":
     case "pharmacist":
-      return "/pharmacy";
+      return "/pharmacy/inventory";
     case "patient":
     default:
       return "/patient";

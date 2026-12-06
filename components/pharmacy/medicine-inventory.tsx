@@ -31,9 +31,11 @@ export function MedicineInventory() {
   const [message, setMessage] = useState("");
   const medicines = data?.medicines ?? [];
   const activeMedicines = medicines.filter((medicine) => medicine.isActive);
+
   const outOfStock = activeMedicines.filter(
     (medicine) => medicine.quantityOnHand === 0
   ).length;
+
   const summary = [
     { label: "Total medicines", count: medicines.length, detail: "Active and inactive" },
     {
@@ -158,7 +160,7 @@ export function MedicineInventory() {
                     Edit
                   </DialogTrigger>
                   <Link
-                    href={`/pharmacy/stock?medicine=${medicine.id}`}
+                    href={`/pharmacy/inventory/${medicine.id}/stock`}
                     aria-label={`Stock batches for ${medicine.name} ${medicine.strength} ${medicine.form}`}
                     className={buttonVariants({ variant: "secondary", size: "sm" })}
                   >
