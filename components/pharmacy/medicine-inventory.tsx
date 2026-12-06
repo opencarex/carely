@@ -24,7 +24,7 @@ import type { MedicineStockView } from "@/lib/schemas/pharmacy";
 const quantityFormat = new Intl.NumberFormat("en-GB");
 
 export function MedicineInventory() {
-  const { data, loading, error, refresh } = useMedicineCatalogue();
+  const { data, loading, error, refreshing, refresh } = useMedicineCatalogue();
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<MedicineStockView | undefined>();
   const [open, setOpen] = useState(false);
@@ -112,8 +112,8 @@ export function MedicineInventory() {
             <DialogTrigger render={<Button />} onClick={() => setSelected(undefined)}>
               Add medicine
             </DialogTrigger>
-            <Button variant="outline" onClick={() => void refresh()}>
-              Refresh
+            <Button variant="outline" disabled={refreshing} onClick={() => void refresh()}>
+              {refreshing ? "Refreshing…" : "Refresh"}
             </Button>
           </div>
           {loading && (
