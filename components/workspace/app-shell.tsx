@@ -21,7 +21,7 @@ const workspaceNames: Record<AppShellProps["role"], string> = {
   patient: appContent.brand.patientPortal,
   doctor: "Doctor",
   nurse: "Nurse",
-  reception: "Front Desk",
+  reception: "Reception",
   pharmacy: "Pharmacy",
   admin: "Administration",
 };
